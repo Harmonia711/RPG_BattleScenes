@@ -1,0 +1,576 @@
+/* ============================================================
+   CSS Custom Properties
+   ============================================================ */
+:root {
+  --bg-deep:       #08090d;
+  --bg-panel:      #0f1219;
+  --bg-panel-alt:  #0b0e15;
+  --bg-log:        #060809;
+
+  --gold:          #d4a853;
+  --gold-dim:      #5a3f18;
+  --gold-bright:   #f2cf7a;
+
+  --player-blue:   #5aa8ff;
+  --player-dim:    #1a3660;
+  --ally-teal:     #3ec898;
+  --ally-dim:      #194030;
+  --enemy-red:     #ff5252;
+  --enemy-dim:     #5a1a1a;
+
+  --hp-high:       #40c860;
+  --hp-mid:        #d0b830;
+  --hp-low:        #d84040;
+  --mp-blue:       #3a80ff;
+
+  --text-primary:  #ded5be;
+  --text-muted:    #706050;
+  --text-log:      #7ac870;
+  --text-log-enemy:#ff8080;
+  --text-log-ally: #7ad8b8;
+  --text-log-sys:  #d4a853;
+
+  --radius: 3px;
+}
+
+/* ============================================================
+   Reset + Base
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background-color: var(--bg-deep);
+  /* Subtle noise grain overlay */
+  background-image:
+    radial-gradient(ellipse at 20% 50%, rgba(74,30,10,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 20%, rgba(10,20,50,0.18) 0%, transparent 60%);
+  color: var(--text-primary);
+  font-family: 'Crimson Text', serif;
+  font-size: 16px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+h1, h2, h3, .cinzel { font-family: 'Cinzel', serif; }
+.vt323 { font-family: 'VT323', monospace; }
+
+/* ============================================================
+   App Shell
+   ============================================================ */
+#app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  max-width: 980px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* ============================================================
+   Header
+   ============================================================ */
+.battle-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--gold-dim);
+  background: linear-gradient(90deg, rgba(212,168,83,0.07) 0%, transparent 60%);
+  flex-shrink: 0;
+}
+
+.header-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header-title h1 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--gold);
+  text-shadow: 0 0 24px rgba(212,168,83,0.45);
+  letter-spacing: 0.06em;
+}
+
+.sword-icon { font-size: 1.1rem; }
+
+.round-badge {
+  font-family: 'VT323', monospace;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  padding: 1px 8px;
+  border: 1px solid var(--gold-dim);
+  border-radius: var(--radius);
+  letter-spacing: 0.05em;
+}
+
+.turn-order-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.turn-label {
+  font-family: 'Cinzel', serif;
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--text-muted);
+}
+
+.turn-order {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Turn tokens — small circles showing queue order */
+.turn-token {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Cinzel', serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-align: center;
+  transition: all 0.35s ease;
+  opacity: 0.4;
+  cursor: default;
+  user-select: none;
+}
+
+.turn-token.is-player { background: rgba(90,168,255,0.12); border-color: var(--player-dim); color: var(--player-blue); }
+.turn-token.is-ally   { background: rgba(62,200,152,0.12); border-color: var(--ally-dim);   color: var(--ally-teal); }
+.turn-token.is-enemy  { background: rgba(255,82,82,0.12);  border-color: var(--enemy-dim);  color: var(--enemy-red); }
+.turn-token.is-dead   { opacity: 0.1; filter: grayscale(1); }
+
+.turn-token.is-current {
+  opacity: 1;
+  transform: scale(1.22);
+}
+.turn-token.is-current.is-player { border-color: var(--player-blue); box-shadow: 0 0 10px rgba(90,168,255,0.55); }
+.turn-token.is-current.is-ally   { border-color: var(--ally-teal);   box-shadow: 0 0 10px rgba(62,200,152,0.55); }
+.turn-token.is-current.is-enemy  { border-color: var(--enemy-red);   box-shadow: 0 0 10px rgba(255,82,82,0.55);  }
+.turn-token.is-current { animation: token-pulse 1.6s ease-in-out infinite; }
+
+/* ============================================================
+   Battle Arena
+   ============================================================ */
+.battle-arena {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.zone {
+  display: flex;
+  flex-direction: column;
+}
+
+.zone-label {
+  font-family: 'Cinzel', serif;
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--text-muted);
+  padding: 8px 20px 2px;
+}
+
+/* ============================================================
+   Combatant Rows
+   ============================================================ */
+.combatant-row {
+  display: flex;
+  gap: 14px;
+  padding: 6px 20px 14px;
+  flex-wrap: wrap;
+}
+
+/* ============================================================
+   Combatant Panel
+   ============================================================ */
+.combatant-panel {
+  flex: 1;
+  min-width: 190px;
+  max-width: 290px;
+  background: var(--bg-panel);
+  border: 1px solid var(--gold-dim);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  position: relative;
+  transition: box-shadow 0.3s, border-color 0.3s, opacity 0.4s, filter 0.4s;
+}
+
+/* Tint by type */
+.combatant-panel.is-player { border-color: var(--player-dim); }
+.combatant-panel.is-ally   { border-color: var(--ally-dim);   }
+.combatant-panel.is-enemy  { border-color: var(--enemy-dim);  }
+
+/* Active turn glow */
+.combatant-panel.is-current-turn.is-player { border-color: var(--player-blue); box-shadow: 0 0 14px rgba(90,168,255,0.35), inset 0 0 20px rgba(90,168,255,0.06); }
+.combatant-panel.is-current-turn.is-ally   { border-color: var(--ally-teal);   box-shadow: 0 0 14px rgba(62,200,152,0.35), inset 0 0 20px rgba(62,200,152,0.06); }
+.combatant-panel.is-current-turn.is-enemy  { border-color: var(--enemy-red);   box-shadow: 0 0 14px rgba(255,82,82,0.35),  inset 0 0 20px rgba(255,82,82,0.06);  }
+
+/* Dead state */
+.combatant-panel.is-dead {
+  opacity: 0.18;
+  filter: grayscale(1);
+  pointer-events: none;
+}
+
+/* Targeting mode — clickable enemy panels glow gold */
+.combatant-panel.targetable {
+  cursor: crosshair;
+  animation: target-pulse 0.7s ease-in-out infinite alternate;
+}
+.combatant-panel.targetable:hover { box-shadow: 0 0 22px rgba(212,168,83,0.7); }
+
+/* Panel interior */
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+
+.panel-name {
+  font-family: 'Cinzel', serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: 0.03em;
+}
+
+.panel-class {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-style: italic;
+  margin-top: 1px;
+}
+
+.panel-emoji { font-size: 1.5rem; line-height: 1; }
+
+/* Stat bars */
+.stat-bars { display: flex; flex-direction: column; gap: 6px; }
+
+.stat-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.stat-label {
+  font-family: 'Cinzel', serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  width: 18px;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+}
+
+.bar-track {
+  flex: 1;
+  height: 7px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.55s ease, background-color 0.55s ease;
+}
+
+.stat-value {
+  font-family: 'VT323', monospace;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  min-width: 58px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* Resistance badges */
+.panel-resistances {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.res-badge {
+  font-family: 'Cinzel', serif;
+  font-size: 0.55rem;
+  font-weight: 700;
+  padding: 2px 5px;
+  border-radius: 2px;
+  border: 1px solid;
+  letter-spacing: 0.04em;
+  cursor: help;
+}
+.res-immune { background: rgba(255,82,82,0.12);  border-color: #ff5252; color: #ff8888; }
+.res-weak   { background: rgba(255,200,0,0.12);  border-color: #ffcc00; color: #ffd840; }
+.res-half   { background: rgba(58,128,255,0.12); border-color: #3a80ff; color: #80a8ff; }
+
+.panel-status {
+  font-family: 'VT323', monospace;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  min-height: 18px;
+  margin-top: 6px;
+  font-style: normal;
+}
+
+/* ============================================================
+   Battle Log
+   ============================================================ */
+.log-zone {
+  border-top: 1px solid rgba(212,168,83,0.15);
+  border-bottom: 1px solid rgba(212,168,83,0.15);
+  background: var(--bg-log);
+  flex-shrink: 0;
+}
+
+.battle-log {
+  height: 108px;
+  overflow-y: auto;
+  padding: 4px 20px 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold-dim) transparent;
+}
+.battle-log::-webkit-scrollbar { width: 3px; }
+.battle-log::-webkit-scrollbar-thumb { background: var(--gold-dim); }
+
+.log-entry {
+  font-family: 'VT323', monospace;
+  font-size: 1.05rem;
+  line-height: 1.35;
+  padding: 1px 0;
+  animation: slide-in-log 0.25s ease;
+}
+
+.log-player { color: var(--text-log); }
+.log-enemy  { color: var(--text-log-enemy); }
+.log-ally   { color: var(--text-log-ally); }
+.log-system { color: var(--text-log-sys); }
+.log-warn   { color: #e8a840; }
+
+/* ============================================================
+   Player Zone + Action Panel
+   ============================================================ */
+.player-zone { flex: 1; }
+
+.player-main {
+  display: flex;
+  align-items: flex-start;
+}
+
+.player-main .combatant-row {
+  flex: 1;
+}
+
+/* ── Action Panel ── */
+.action-panel {
+  width: 210px;
+  min-width: 200px;
+  flex-shrink: 0;
+  padding: 12px 14px;
+  border-left: 1px solid rgba(212,168,83,0.2);
+  background: linear-gradient(to bottom, rgba(212,168,83,0.04) 0%, transparent 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.action-header {
+  font-family: 'Cinzel', serif;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+  text-align: center;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(212,168,83,0.25);
+}
+
+.action-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ability-btn {
+  background: var(--bg-panel-alt);
+  border: 1px solid var(--gold-dim);
+  color: var(--text-primary);
+  font-family: 'Crimson Text', serif;
+  font-size: 1.02rem;
+  padding: 7px 10px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: all 0.18s ease;
+  text-align: left;
+  width: 100%;
+}
+
+.ability-btn:hover:not(:disabled) {
+  background: rgba(212,168,83,0.1);
+  border-color: var(--gold);
+  color: var(--gold-bright);
+  transform: translateX(3px);
+}
+
+.ability-btn:active:not(:disabled) {
+  transform: translateX(1px);
+}
+
+.ability-btn:disabled {
+  opacity: 0.28;
+  cursor: not-allowed;
+}
+
+.ability-cost {
+  font-family: 'VT323', monospace;
+  font-size: 0.9rem;
+  color: #5090e8;
+}
+.ability-cost.free { color: var(--text-muted); }
+
+.action-hint {
+  font-family: 'VT323', monospace;
+  font-size: 1.05rem;
+  color: var(--gold);
+  text-align: center;
+  min-height: 22px;
+  animation: blink 1.1s step-end infinite;
+}
+
+/* Disabled state for action panel while not player's turn */
+.action-panel.panel-locked .ability-btn {
+  pointer-events: none;
+  opacity: 0.18;
+}
+.action-panel.panel-locked .action-hint {
+  color: var(--text-muted);
+  animation: none;
+}
+
+/* ============================================================
+   Victory / Defeat Overlay
+   ============================================================ */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.87);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  animation: fade-in 0.5s ease;
+}
+.overlay.hidden { display: none; }
+
+.overlay-content {
+  text-align: center;
+  padding: 44px 64px;
+  border: 1px solid var(--gold);
+  background: var(--bg-panel);
+  border-radius: var(--radius);
+  box-shadow: 0 0 60px rgba(212,168,83,0.25), inset 0 0 40px rgba(0,0,0,0.6);
+  animation: scale-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.overlay-content h2 {
+  font-size: 2.4rem;
+  margin-bottom: 10px;
+  text-shadow: 0 0 30px currentColor;
+}
+
+.overlay-content p {
+  font-size: 1.05rem;
+  color: var(--text-muted);
+  margin-bottom: 28px;
+  font-style: italic;
+}
+
+.overlay-content button {
+  font-family: 'Cinzel', serif;
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 10px 30px;
+  background: transparent;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  cursor: pointer;
+  border-radius: var(--radius);
+  transition: all 0.2s;
+}
+
+.overlay-content button:hover {
+  background: rgba(212,168,83,0.14);
+  box-shadow: 0 0 14px rgba(212,168,83,0.4);
+}
+
+/* ============================================================
+   Animations
+   ============================================================ */
+@keyframes shake {
+  0%   { transform: translateX(0); }
+  20%  { transform: translateX(-7px); }
+  40%  { transform: translateX(7px); }
+  60%  { transform: translateX(-4px); }
+  80%  { transform: translateX(4px); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes flash-white {
+  0%, 100% { filter: brightness(1); }
+  40%      { filter: brightness(3.5) saturate(0.1); }
+}
+
+@keyframes token-pulse {
+  0%, 100% { box-shadow: 0 0 6px currentColor; }
+  50%      { box-shadow: 0 0 14px currentColor; }
+}
+
+@keyframes target-pulse {
+  from { border-color: var(--gold-dim); box-shadow: 0 0 8px rgba(212,168,83,0.2); }
+  to   { border-color: var(--gold);     box-shadow: 0 0 20px rgba(212,168,83,0.55); }
+}
+
+@keyframes slide-in-log {
+  from { opacity: 0; transform: translateX(-8px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes scale-in {
+  from { transform: scale(0.82); opacity: 0; }
+  to   { transform: scale(1);    opacity: 1; }
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.35; }
+}
+
+/* Utility animation classes applied by JS */
+.anim-shake  { animation: shake      0.38s ease !important; }
+.anim-flash  { animation: flash-white 0.28s ease !important; }

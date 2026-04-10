@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RPG Battle Engine — Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+  <!-- Victory / Defeat overlay -->
+  <div id="overlay" class="overlay hidden" style="display:none">
+    <div class="overlay-content">
+      <h2 id="overlay-title"></h2>
+      <p  id="overlay-msg"></p>
+      <button id="play-again-btn">Play Again</button>
+    </div>
+  </div>
+
+  <div id="app">
+
+    <header class="battle-header">
+      <div class="header-title">
+        <!-- <span class="sword-icon">⚔</span> -->
+        <h1>Battle Engine</h1>
+      </div>
+      <span class="round-badge" id="round-display">—</span>
+      <br>
+    </header>
+
+    <main class="battle-arena">
+
+      <!-- Enemy zone: single panel -->
+      <section class="zone enemy-zone">
+        <br>
+        <span class="zone-label">Enemy</span>
+        <div class="combatant-row">
+          <div id="enemy-panel" class="combatant-panel is-enemy"></div>
+        </div>
+      </section>
+
+      <!-- Battle log -->
+      <section class="log-zone">
+        <br>
+        <span class="zone-label">Battle Log</span>
+        <div class="battle-log" id="battle-log"></div>
+        <br>
+      </section>
+
+      <!-- Player zone + action panel -->
+      <section class="zone player-zone">
+        <span class="zone-label">Party</span>
+        <div class="player-main">
+          <div class="combatant-row">
+            <div id="player-panel" class="combatant-panel is-player"></div>
+          </div>
+          <div class="action-panel" id="action-panel">
+            <div class="action-header">
+              <br>
+              <span id="action-actor-name">PLAYER</span>'s Actions
+            </div>
+            <div class="action-buttons" id="action-buttons"></div>
+            <div class="action-hint"   id="action-hint">Waiting...</div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="./demo.js" defer></script>
+</body>
+</html>
